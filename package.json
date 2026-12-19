@@ -1,0 +1,55 @@
+{
+  "name": "dsh-skill-board",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "技能看板：我有哪些技能、各自描述、何时新增、在哪些项目与模式下被载入/读取/执行——回答「技能有没有真的用起来」。",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "docs",
+    "自检",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "author": "duzuochaba",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/duzuochaba/dsh-skill-board"
+  },
+  "homepage": "https://github.com/duzuochaba/dsh-skill-board#readme",
+  "bugs": {
+    "url": "https://github.com/duzuochaba/dsh-skill-board/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  }
+}

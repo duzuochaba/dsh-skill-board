@@ -1,0 +1,16 @@
+# 技能看板（Host 侧）。默认路径即本机布局：技能正本在 ~/智能体/技能，
+# 日志在 ~/.dsh/sessions。换机器时改这一段即可。
+- insert:
+    - id: skills
+      name: 'dsh-skill-board'
+      config:
+        sessionsRoot: ~/.dsh/sessions
+        timeZone: Asia/Shanghai
+        # 只量我们自己维护、会持续生长的两处；DSH 自带不展现。
+        skillRoots:
+          - ~/智能体/技能
+          - ~/.dsh/skills
+        # 挂载视图是同一批技能的软链，只作日志路径别名。
+        aliasRoots:
+          - ~/智能体/挂载
+        sharedRoot: ~/智能体/技能

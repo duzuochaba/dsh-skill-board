@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Skills",
+    "description": "Skill board: every skill on this machine (domain entry, process, local skill) with its description, added date, and where it was loaded / read / executed across projects and presets. Answers whether the skill system is actually used, not whether the writing is good. Read-only disk and session-log scan, zero context injection."
+  }
+}
