@@ -1,70 +1,73 @@
-# 技能看板 · dsh-skill-board
+# Skill board · dsh-skill-board
 
-中文 | [English](README.en.md)
+English | [中文](README.zh.md)
 
-> DeepSeek Harness（DSH）插件 · 0.1.0 开源首发（对应内部 v1.3.0）
+> DeepSeek Harness (DSH) plugin · 0.1.0 open-source release (based on internal v1.3.0)
 
-回答一个问题：**你维护的技能，到底有没有用起来？**
+Answer one question: **are the skills you maintain actually being used?**
 
-它扫描本机已安装的技能与 DSH 会话日志，统计每个技能在哪些项目、哪些模式下被**载入 / 读取 / 执行**过，最后给你一张一屏能看完的看板。
+It scans installed skills and DSH session logs, counts for each skill how it is **loaded / read / executed** in which projects and modes, and shows it on a single-screen board.
 
-**它能帮你省什么：** 一眼看出哪些技能建了没人用、哪些文档从没被读过——少维护死文档，也不重复造轮子。
+**What it saves you:** shows at a glance which skills are unused and which docs were never read — less dead documentation and fewer rebuilt wheels.
 
+![Skill board with six fictional demo skills: totals, load / read / script counts.](docs/screenshot.jpg)
 
-## 它能告诉你
-
-- 我有哪些技能、各自描述是什么、什么时候新增的；
-- 每个技能在哪些项目、哪个模式下被**载入 / 读取 / 执行**过；
-- 哪些技能在用、哪些最近不再用、哪些从没出现过；
-- 哪些文档从没被读过（文档覆盖率）。
-
-**只量两个默认技能根**（可以在配置里改）：
-
-- `~/智能体/技能` — 领域入口（`<领域>/SKILL.md`）+ 工序（`<领域>/工序/<名>/SKILL.md`）
-- `~/.dsh/skills` — 本地技能（`<name>/SKILL.md`）
-
-`~/智能体/...` 是作者原来的目录约定，你的布局不同就改 `cordis.patch.yml` 的 `skillRoots` / `aliasRoots` / `modeRoot` / `sharedRoot`；只保留 `~/.dsh/skills` 也能用。
-
-DSH 自带（`source: bundled`）与 preset 层不展现，只在日志里计「排除」次数。
-
-## 怎么用
-
-- 右侧栏「技能」标签；或会话标题栏的「技能看板」按钮；
-- 或者直接问模型「技能用起来了吗」，走 `skill_board` 工具（`period` 取 `7d` / `30d` / `all`，默认 `all`；`top` 默认 60，最多 200）。
-
-面板顶部四个数：技能数 / 在用 / 没看到用 / 命中。往下是技能清单（全部 / 在用 / 没看到用；每行带状态、层级标签、描述与三类计数，点开看在哪些项目与模式用过），再往下是文档覆盖、按模式、按项目。
+> Screenshot: real DSH UI with fictional demo data; no real account or project is shown.
 
 
-## 安装
+## What it tells you
+
+- Which skills you have, their descriptions, when they were added;
+- In which projects and modes each skill was **loaded / read / executed**;
+- Which skills are in use, which have gone quiet, which never appeared;
+- Documentation coverage: which docs have never been read.
+
+**Two default skill roots** (configurable):
+
+- `~/智能体/技能` — domain entries (`<domain>/SKILL.md`) and procedures (`<domain>/工序/<name>/SKILL.md`)
+- `~/.dsh/skills` — local skills (`<name>/SKILL.md`)
+
+The `~/智能体/...` paths are the author's layout; change `skillRoots` / `aliasRoots` / `modeRoot` / `sharedRoot` in `cordis.patch.yml` for your own layout — keeping only `~/.dsh/skills` also works.
+
+DSH bundled skills (`source: bundled`) and preset layers are not shown; they are counted only as "excluded" in the logs.
+
+## How to use
+
+- Right sidebar "技能" tab, or the "技能看板" button in the session header;
+- Or ask the model "技能用起来了吗" — the `skill_board` tool (`period` = `7d` / `30d` / `all`, default `all`; `top` default 60, max 200).
+
+Top of the panel: four numbers — skills / in use / no signal / hits. Below: the skill list (all / in use / no signal; each row has status, level tag, description and three counts; expand for projects and modes), then documentation coverage, by mode, by project.
+
+
+## Install
 
 ```sh
 dsh plugin --profile desktop add github:duzuochaba/dsh-skill-board
 ```
 
-要求 DSH `^0.3.0-rc.4`；零 npm 依赖。
+Requires DSH `^0.3.0-rc.4`; zero npm dependencies.
 
-## 代价与边界
+## Cost and boundaries
 
-- 每步注入 **0 字**（不注册提示节）；只注册 **1 个工具** `skill_board`。
-- 1 个只读接口 `GET /skills/data`（只暴露技能名、描述、路径、项目 / 模式标签与计数）。
-- 日志与技能文件**只读**；台账在 `~/.dsh/cache/dsh-skills/台账.json`（可随时删除重建）。
-- 首次全量扫描按会话量走，之后按 `(size, mtime)` 增量。
-- 技能根、日志根与时区在 `cordis.patch.yml` 的 `config` 里改：`skillRoots` / `aliasRoots` / `sharedRoot` / `sessionsRoot` / `timeZone`。
-- **零信号 ≠ 技能没用**：模型可能凭记忆做事，或技能入口写得不触发；看板只给信号，不给因果。
-- **读文件是弱信号**；**「用了一次」和「用得好」不是一回事**。
+- **0 characters injected per step** (no prompt section); registers **one tool**, `skill_board`.
+- One read-only route `GET /skills/data` (skill names, descriptions, paths, project/mode labels and counts only).
+- Logs and skill files are **read-only**; the ledger is `~/.dsh/cache/dsh-skills/台账.json` (safe to delete, rebuilds automatically).
+- The first full scan depends on session volume; afterwards incremental by `(size, mtime)`.
+- Roots, log dir and time zone are configured in `cordis.patch.yml`: `skillRoots` / `aliasRoots` / `sharedRoot` / `sessionsRoot` / `timeZone`.
+- **No signal ≠ useless**: the model may act from memory, or a skill's trigger may not fire; the board shows signals, not causation.
+- **File reads are a weak signal**, and "used once" is not "used well".
 
-## 自检
+## Self-check
 
 ```bash
 node 自检/check.mjs
 ```
 
-30 项：技能扫描（领域入口 / 工序）、三种信号识别、自带排除、项目与模式分组、注册但 0 会话的 preset 也列出、文档覆盖、坏日志降级、台账增量。
+30 checks: skill scanning, three signal types, bundled exclusion, project and mode grouping, registered presets with zero sessions, documentation coverage, bad-log degradation, ledger incrementality.
 
-## 文档
+## Docs
 
-- 设计、数据来源与信号口径：[`docs/DESIGN.md`](docs/DESIGN.md)
-- 详细文档见 `docs/`，界面文案见 `locale/`。
+- Design, data sources and signal definitions: [`docs/DESIGN.md`](docs/DESIGN.md) (Chinese)
 
 ## License
 
