@@ -67,7 +67,7 @@ node 自检/check.mjs
 
 ## 文档
 
-- 设计、数据来源与信号口径：[`docs/DESIGN.md`](docs/DESIGN.md)
+- 设计、数据来源与信号口径：[`docs/DESIGN.zh.md`](docs/DESIGN.zh.md)
 - 详细文档见 `docs/`，界面文案见 `locale/`。
 
 ## License

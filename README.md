@@ -67,7 +67,7 @@ node 自检/check.mjs
 
 ## Docs
 
-- Design, data sources and signal definitions: [`docs/DESIGN.md`](docs/DESIGN.md) (Chinese)
+- Design, data sources and signal definitions: [`docs/DESIGN.md`](docs/DESIGN.md)
 
 ## License
 

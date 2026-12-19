@@ -1,60 +1,62 @@
-# 技能看板 · 设计与实现
+# Skill board · Design and implementation
 
-> 工程文档，随代码改。介绍与用法在 [`../README.md`](../README.md)。
-> 版本 v0.1.0（公开首发，内容对应内部 v1.3.0）· 文档更新 2026-12-20
+English | [中文](DESIGN.zh.md)
+
+> Engineering doc; it changes with the code. Introduction and usage are in [`../README.md`](../README.md).
+> Version v0.1.0 (first public release; corresponds to internal v1.3.0) · doc updated 2026-12-20
 
 ---
 
-## 1. 数据从哪来
+## 1. Where the data comes from
 
-| 数据 | 来源 | 说明 |
+| Data | Source | Notes |
 |:--|:--|:--|
-| 技能清单 | 磁盘两个根 | `~/智能体/技能` + `~/.dsh/skills`，只认 `SKILL.md` |
-| 描述 | frontmatter | `name` / `description`；注册表能补则补 |
-| 路径别名 | `~/智能体/挂载/*` | 软链视图，只用于认日志里的挂载路径，不单独成行 |
-| 使用记录 | `~/.dsh/sessions/*/session-*/session.v4.jsonl.zstd` | `tool/call` 事件；`session` 头给 `cwd` 与 `agentPreset` |
-| 新建 / 修改时间 | 技能文件 `birthtime` / `mtime` | 用来认「新增了哪些」 |
-| 模式清单 | `agentPresets.list()` ∪ 日志里出现过的 preset | **注册表里有、0 会话的也列出**，否则「建了没跑过」和「不存在」看起来一样 |
-| 文档覆盖 | 扫 `技能/<领域>/{方法体系,模板,文档}\**` | 统计每个领域哪些文档**从没被读过**——回答「方法体系是不是摆设」；读素材不算读技能本体 |
+| Skill list | Two roots on disk | `~/智能体/技能` + `~/.dsh/skills`; only `SKILL.md` counts |
+| Description | frontmatter | `name` / `description`; filled in from the registry where possible |
+| Path aliases | `~/智能体/挂载/*` | Symlink view; used only to recognize mount paths in logs, never listed as rows |
+| Usage records | `~/.dsh/sessions/*/session-*/session.v4.jsonl.zstd` | `tool/call` events; the `session` header gives `cwd` and `agentPreset` |
+| Created / modified time | Skill file `birthtime` / `mtime` | Used to tell "what was added" |
+| Mode list | `agentPresets.list()` ∪ presets seen in logs | **Presets in the registry with 0 sessions are listed too**, otherwise "built but never ran" and "does not exist" look the same |
+| Documentation coverage | Scan `技能/<领域>/{方法体系,模板,文档}\**` | Counts, per domain, which docs were **never read** — answering "is the methodology just decoration?"; reading source material does not count as reading the skill itself |
 
-**模式表排序**：DSH 内置模式在前（固定 `standard → ptc → cordis`），自己创建的模式目录 `~/智能体/Mode/*` 按目录建成时间在后，`（默认）`（早期无 agentPreset 的老会话）排最后。**不按使用量排**——那会把「用得少」误读成「不重要」。
+**Mode-table ordering**: DSH built-in modes come first (fixed `standard → ptc → cordis`), self-created mode directories `~/智能体/Mode/*` follow in directory-creation order, and `（默认）` (default; early sessions with no agentPreset) comes last. **Not ordered by usage** — that would misread "used less" as "less important".
 
-## 2. 三种信号
+## 2. Three kinds of signals
 
-分开统计，混在一起会误判：
+Counted separately; mixing them leads to wrong conclusions:
 
-| 信号 | 判定 | 强度 |
+| Signal | How it's detected | Strength |
 |:--|:--|:--|
-| **载入** | 调了 `skill` 工具，真的把技能正文读进上下文 | 最强 |
-| **读文件** | 用 `read` / `grep` 等碰了技能目录 | 弱（用 read / grep 读到技能文件也算「在用」） |
-| **跑脚本** | 用 `bash` 执行了技能目录里的脚本 | 最像「真在干活」 |
+| **Load** | The `skill` tool was called and the skill body was actually read into context | Strongest |
+| **File read** | Touched the skill directory with `read` / `grep`, etc. | Weak (reading a skill file with read / grep also counts as "in use") |
+| **Script run** | Ran a script inside the skill directory with `bash` | Closest to "actually doing the work" |
 
-在 `~/智能体` 里整理技能本身会被标成**技能维护**，不算项目使用。
+Tidying up skills inside `~/智能体` is labeled **skill maintenance**, not project usage.
 
-## 3. 台账与性能
+## 3. Ledger and performance
 
-- 台账在 `~/.dsh/cache/dsh-skills/台账.json`，可删、自动重建，不落正本根。
-- 首次全量扫描约 10–13 秒（544 会话），之后按 `(size, mtime)` 增量。
-- 注册表 / 日志 / 路径任何一处失效都只降级为空数据，不影响会话。
+- The ledger lives at `~/.dsh/cache/dsh-skills/台账.json`; it can be deleted and rebuilds automatically; it is never written to the source roots.
+- The first full scan takes about 10–13 seconds (544 sessions); afterwards it is incremental by `(size, mtime)`.
+- If the registry, logs or paths fail, the board simply degrades to empty data; sessions are unaffected.
 
-## 4. 自检覆盖
+## 4. Self-check coverage
 
-`node 自检/check.mjs`，30 项：技能扫描（领域入口 / 工序）、三种信号识别、DSH 自带排除、项目与模式分组、注册但 0 会话的 preset 也列出、文档覆盖（读过 / 从未读 / 读文档不算读技能）、坏日志降级、台账增量。
+`node 自检/check.mjs`, 30 checks: skill scanning (domain entries / procedures), detection of the three signals, bundled-DSH exclusion, project and mode grouping, registered presets with 0 sessions listed, documentation coverage (read / never read / reading a doc does not count as reading a skill), bad-log degradation, ledger incrementality.
 
-## 5. 目录结构
+## 5. Directory structure
 
 ```text
 技能看板/
-├── index.js            # Host：扫描技能、解析日志、台账、skill_board 工具、/skills/data
-├── client.js           # Client：右侧栏技能看板
-├── cordis.patch.yml    # 插件行
-├── 自检/check.mjs      # 30 项
-├── docs/DESIGN.md      # 本件
+├── index.js            # Host: scans skills, parses logs, ledger, skill_board tool, /skills/data
+├── client.js           # Client: right-sidebar skill board
+├── cordis.patch.yml    # plugin entry
+├── 自检/check.mjs      # 30 checks
+├── docs/DESIGN.md      # this document
 ├── locale/ · icon.svg
 └── README.md
 ```
 
-## 6. 变更记录
+## 6. Change log
 
-- 2026-11-28：从 README 拆出，纳入数据来源表、三种信号口径、台账与自检覆盖。
-- 2026-11-28：v1.3 加文档覆盖。
+- 2026-11-28: split out of README.md; added the data-source table, the three-signal definitions, the ledger and self-check coverage.
+- 2026-11-28: v1.3 adds documentation coverage.
